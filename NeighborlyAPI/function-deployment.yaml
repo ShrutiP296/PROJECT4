@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: neighborly-function
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: neighborly-function
+  template:
+    metadata:
+      labels:
+        app: neighborly-function
+    spec:
+      containers:
+      - name: neighborly-function
+        image: neighborlyacr.azurecr.io/neighborly-function:latest  # your ACR image
+        ports:
+        - containerPort: 80
+        env:
+        - name: AzureWebJobsScriptRoot
+          value: /home/site/wwwroot
+        - name: AzureFunctionsJobHost__Logging__Console__IsEnabled
+          value: "true"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: neighborly-function-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: neighborly-function
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
